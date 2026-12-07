@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartAttend | ESP32 Wi-Fi & Face Attendance</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% if session.user_id %}
+  <nav class="navbar">
+    <div class="brand">Smart<span>Attend</span></div>
+    <div class="nav-actions">
+      <span style="color:var(--muted)">{{ session.full_name }} ({{ session.role|upper }})</span>
+      <button class="btn btn-outline" onclick="openPasswordModal()">Change Password</button>
+      <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+    </div>
+  </nav>
+  {% endif %}
+
+  <div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% for msg in messages %}<div class="flash">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Shared Password Reset Modal -->
+  <div id="pwModal" class="modal">
+    <div class="modal-content">
+      <h3>Change Password</h3>
+      <label>Current Password</label>
+      <input type="password" id="currPw">
+      <label>New Password</label>
+      <input type="password" id="newPw">
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closePasswordModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitPasswordReset()">Update</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

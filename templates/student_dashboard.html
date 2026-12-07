@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-2">
+  <!-- Face Verification Card -->
+  <div class="card">
+    <h3>Step 1: Daily Face Verification</h3>
+    {% if verified_today %}
+      <p class="badge badge-present" style="font-size:0.9rem;">Verified for Today</p>
+    {% else %}
+      <p style="color:var(--muted); margin-bottom:1rem;">Verify your face before connecting to the classroom ESP32 Wi-Fi.</p>
+      <video id="webcam" autoplay playsinline style="width:100%; border-radius:8px; background:#000; max-height:240px;"></video>
+      <canvas id="canvas" style="display:none;"></canvas>
+      <div style="margin-top:0.75rem; display:flex; gap:0.5rem;">
+        <button class="btn btn-outline" onclick="startCamera()">Open Camera</button>
+        <button class="btn btn-primary" onclick="captureAndVerify()">Verify My Face</button>
+      </div>
+      <p id="verifyStatus" style="margin-top:0.75rem; font-weight:600;"></p>
+    {% endif %}
+  </div>
+
+  <!-- MAC Privacy Reminder & Attendance Summary -->
+  <div class="card">
+    <h3>Step 2: Connect to Classroom Wi-Fi</h3>
+    <div class="mac-callout">
+      <strong>Ensure Device MAC is Enabled:</strong><br>
+      &bull; <strong>Android:</strong> Wi-Fi Settings &rarr; Classroom Wi-Fi &rarr; Privacy &rarr; <em>Use phone MAC</em>.<br>
+      &bull; <strong>iPhone:</strong> Wi-Fi &rarr; (i) next to Classroom Wi-Fi &rarr; Toggle OFF <em>Private Wi-Fi Address</em>.
+    </div>
+    <p><strong>Registered MAC:</strong> {{ student_info.mac_address }}</p>
+    <p><strong>Semester:</strong> {{ student_info.semester }}</p>
+  </div>
+</div>
+
+<!-- Attendance Percentage -->
+<div class="card">
+  <h3>My Attendance Summary</h3>
+  <table>
+    <tr><th>Subject</th><th>Attended</th><th>Total Classes</th><th>Percentage</th></tr>
+    {% for s in stats %}
+    <tr>
+      <td>{{ s.subject_name }}</td><td>{{ s.attended }}</td><td>{{ s.total_classes }}</td>
+      <td>{{ "%.1f"|format((s.attended / s.total_classes * 100) if s.total_classes else 0) }}%</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" style="color:var(--muted);">No attendance records yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<!-- Student Timetable -->
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h3>Semester {{ student_info.semester }} Timetable</h3>
+    <a href="{{ url_for('export_timetable_pdf', semester=student_info.semester) }}" class="btn btn-success">Download PDF</a>
+  </div>
+  <table>
+    <tr><th>Day</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Room</th></tr>
+    {% for tt in timetable %}
+    <tr>
+      <td>{{ tt.day_of_week }}</td><td>{{ tt.start_time }} - {{ tt.end_time }}</td>
+      <td>{{ tt.subject_name }}</td><td>{{ tt.teacher_name }}</td><td>{{ tt.room_name }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

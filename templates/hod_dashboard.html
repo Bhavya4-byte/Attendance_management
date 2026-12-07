@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOD Dashboard — SmartAttend</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">SmartAttend — HOD Portal</div>
+    <div>
+      <span style="margin-right:1.25rem; color:var(--khaki);">{{ session.get('full_name', 'HOD') }}</span>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="card" style="background:var(--success-bg); color:var(--success-text); border-color:var(--success-text); padding:0.9rem 1.25rem;">
+          {{ messages[0] }}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab(event, 'tab-students')">1. Register Students</button>
+      <button class="tab-btn" onclick="openTab(event, 'tab-teachers')">2. Register Teachers</button>
+      <button class="tab-btn" onclick="openTab(event, 'tab-timetable')">3. Timetable</button>
+      <button class="tab-btn" onclick="openTab(event, 'tab-monitor')">4. Attendance Monitor</button>
+    </div>
+
+    <!-- TAB 1: STUDENTS -->
+    <div id="tab-students" class="tab-panel active">
+      <div class="card">
+        <h3>Register New Student</h3>
+        <form action="{{ url_for('register_student') }}" method="POST" enctype="multipart/form-data">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+            <div>
+              <label>USN</label>
+              <input type="text" name="usn" placeholder="e.g. 1BI24MC001" required>
+            </div>
+            <div>
+              <label>Full Name</label>
+              <input type="text" name="full_name" placeholder="Student Name" required>
+            </div>
+            <div>
+              <label>Semester</label>
+              <select name="semester" required>
+                {% for i in range(1, 9) %}<option value="{{ i }}">Semester {{ i }}</option>{% endfor %}
+              </select>
+            </div>
+            <div>
+              <label>Password</label>
+              <input type="password" name="password" placeholder="Default password" required>
+            </div>
+            <div>
+              <label>Device MAC Address</label>
+              <div style="display:flex; gap:0.5rem;">
+                <select id="liveMacSelect" name="mac_address" required style="margin-bottom:0;">
+                  <option value="">Click Scan to load MACs</option>
+                </select>
+                <button type="button" class="btn btn-outline" onclick="scanLiveMacs()">Scan</button>
+              </div>
+            </div>
+            <div>
+              <label>Face Photo</label>
+              <input type="file" name="face_photo" accept="image/*" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top:0.5rem;">Register Student</button>
+        </form>
+      </div>
+
+      <!--<div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <h3 style="margin:0;">Registered Students</h3>
+          <select onchange="filterBySemester('studentsTable', this.value)" style="width:auto; margin:0;">
+            <option value="all">All Semesters</option>
+            {% for i in range(1, 9) %}<option value="{{ i }}">Semester {{ i }}</option>{% endfor %}
+          </select>
+        </div>
+        <table id="studentsTable">
+          <thead><tr><th>USN</th><th>Name</th><th>Sem</th><th>MAC Address</th></tr></thead>
+          <tbody>
+            {% for s in students %}
+            <tr data-sem="{{ s.semester }}">
+              <td>{{ s.username }}</td><td>{{ s.full_name }}</td><td>Sem {{ s.semester }}</td><td>{{ s.mac_address }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div> -->
+        <table id="studentsTable">
+          <thead>
+            <tr>
+              <th>USN</th>
+              <th>Name</th>
+              <th>Sem</th>
+              <th>MAC Address</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+            <tr data-semester="{{ s.semester }}">
+              <td>{{ s.username }}</td>
+              <td>{{ s.full_name }}</td>
+              <td>{{ s.semester }}</td>
+              <td>{{ s.mac_address }}</td>
+              <td>
+                <button type="button" class="btn btn-outline" style="padding: 0.3rem 0.6rem;"
+                        onclick="resetUserPassword('{{ s.username }}')">
+                  Reset Password
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+    <!-- TAB 2: TEACHERS -->
+    <div id="tab-teachers" class="tab-panel">
+      <div class="card">
+        <h3>Register New Teacher</h3>
+        <form action="{{ url_for('register_teacher') }}" method="POST">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+            <div>
+              <label>Username</label>
+              <input type="text" name="username" placeholder="e.g. prof_sharma" required>
+            </div>
+            <div>
+              <label>Full Name</label>
+              <input type="text" name="full_name" placeholder="Teacher Name" required>
+            </div>
+            <div>
+              <label>Password</label>
+              <input type="password" name="password" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Register Teacher</button>
+        </form>
+      </div>
+
+      <!--<div class="card">
+        <h3>Registered Teachers</h3>
+        <table>
+          <thead><tr><th>Username</th><th>Full Name</th></tr></thead>
+          <tbody>
+            {% for t in teachers %}
+            <tr><td>{{ t.username }}</td><td>{{ t.full_name }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div> -->
+      <div class="card">
+        <h3>Registered Teachers</h3>
+        <table>
+          <thead><tr><th>Username</th><th>Full Name</th><th>Reset</th></tr></thead>
+          <tbody>
+            {% for t in teachers %}
+            <tr>
+              <td>{{ t.username }}</td>
+              <td>{{ t.full_name }}</td>
+              <td>
+                <button type="button" class="btn btn-outline" style="padding: 0.3rem 0.6rem;"
+                        onclick="resetUserPassword('{{ t.username }}')">
+                  Reset Password
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: TIMETABLE -->
+    <div id="tab-timetable" class="tab-panel">
+      <div class="card">
+        <h3>Add Timetable Entry</h3>
+        <form action="{{ url_for('add_timetable') }}" method="POST">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:1rem;">
+            <div>
+              <label>Semester</label>
+              <select name="semester" required>
+                {% for i in range(1, 9) %}<option value="{{ i }}">Semester {{ i }}</option>{% endfor %}
+              </select>
+            </div>
+            <div>
+              <label>Day</label>
+              <select name="day_of_week" required>
+                {% for d in ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'] %}
+                <option value="{{ d }}">{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div><label>Start Time</label><input type="time" name="start_time" required></div>
+            <div><label>End Time</label><input type="time" name="end_time" required></div>
+            <div><label>Subject</label><input type="text" name="subject_name" required></div>
+            <div>
+              <label>Teacher</label>
+              <select name="teacher_id" required>
+                {% for t in teachers %}<option value="{{ t.username }}">{{ t.full_name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div><label>Room</label><input type="text" name="room_name" value="Class_101" required></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Add to Timetable</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <h3 style="margin:0;">Current Timetable</h3>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <select id="hodTtSem" onchange="filterBySemester('timetableTable', this.value)" style="width:auto; margin:0;">
+              <option value="all">All Semesters</option>
+              {% for i in range(1, 9) %}<option value="{{ i }}">Semester {{ i }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-success" onclick="downloadSemTimetable('hodTtSem')">Download Sem Timetable PDF</button>
+          </div>
+        </div>
+        <table id="timetableTable">
+          <thead><tr><th>Sem</th><th>Day</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Room</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for tt in timetables %}
+            <tr data-sem="{{ tt.semester }}">
+              <td>Sem {{ tt.semester }}</td><td>{{ tt.day_of_week }}</td>
+              <td>{{ tt.start_time }} - {{ tt.end_time }}</td><td>{{ tt.subject_name }}</td>
+              <td>{{ tt.teacher_name }}</td><td>{{ tt.room_name }}</td>
+              <td>
+                <form action="{{ url_for('delete_timetable', tt_id=tt.id) }}" method="POST">
+                  <button class="btn btn-danger" style="padding:0.35rem 0.7rem;">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: ATTENDANCE MONITOR -->
+    <div id="tab-monitor" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <h3 style="margin:0;">Attendance Monitor</h3>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <select id="hodAttSem" onchange="filterBySemester('monitorTable', this.value)" style="width:auto; margin:0;">
+              <option value="all">All Semesters</option>
+              {% for i in range(1, 9) %}<option value="{{ i }}">Semester {{ i }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-success" onclick="downloadSemAttendance('hodAttSem')">Download Sem Attendance PDF</button>
+          </div>
+        </div>
+        <table id="monitorTable">
+          <thead><tr><th>Sem</th><th>USN</th><th>Name</th><th>Subject</th><th>Date</th><th>Status</th><th>Mode</th></tr></thead>
+          <tbody>
+            {% for log in attendance_logs %}
+            <tr data-sem="{{ log.semester }}">
+              <td>Sem {{ log.semester }}</td><td>{{ log.username }}</td><td>{{ log.full_name }}</td>
+              <td>{{ log.subject_name }}</td><td>{{ log.att_date }}</td>
+              <td><span class="badge badge-{{ log.status|lower }}">{{ log.status }}</span></td>
+              <td>{{ log.marked_by }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

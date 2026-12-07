@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartAttend — Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-card">
+      <h2>SmartAttend</h2>
+      <p class="subtitle">College Attendance Management Portal</p>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div style="background:var(--danger-bg); color:var(--danger-text); padding:0.7rem; border-radius:8px; margin-bottom:1rem; font-size:0.9rem; text-align:center;">
+            {{ messages[0] }}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <label for="username">Username / USN</label>
+        <input type="text" id="username" name="username" placeholder="Enter username or USN" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter password" required>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">Sign In</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

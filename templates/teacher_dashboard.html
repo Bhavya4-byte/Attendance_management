@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard — SmartAttend</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">SmartAttend — Teacher Portal</div>
+    <div>
+      <span style="margin-right:1.25rem; color:var(--khaki);">{{ session.get('full_name', 'Teacher') }}</span>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+        <h2 style="margin:0;">Today's Classes ({{ today_name }})</h2>
+        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          <select id="pdfSemSelect" onchange="filterBySemester('teacherClassesTable', this.value)" style="width:auto; margin:0;">
+            <option value="all">All Semesters</option>
+            {% for i in range(1, 9) %}<option value="{{ i }}">Semester {{ i }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-outline" onclick="downloadSemTimetable('pdfSemSelect')">Download Sem Timetable PDF</button>
+          <button class="btn btn-success" onclick="downloadSemAttendance('pdfSemSelect')">Download Sem Attendance PDF</button>
+        </div>
+      </div>
+
+      <table id="teacherClassesTable">
+        <thead>
+          <tr><th>Time</th><th>Semester</th><th>Subject</th><th>Room</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for c in todays_classes %}
+          <tr data-sem="{{ c.semester }}">
+            <td>{{ c.start_time }} - {{ c.end_time }}</td>
+            <td>Sem {{ c.semester }}</td>
+            <td>{{ c.subject_name }}</td>
+            <td>{{ c.room_name }}</td>
+            <td>
+              <button class="btn btn-primary" onclick="startLiveAttendance('{{ c.id }}', '{{ c.subject_name }}')">
+                Take Live Attendance
+              </button>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted">No classes scheduled for today.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- LIVE ATTENDANCE PANEL -->
+    <div id="liveAttendanceCard" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <h3 id="liveClassTitle" style="margin:0;">Live Attendance</h3>
+        <button class="btn btn-success" onclick="saveLiveAttendance()">Save Final Attendance</button>
+      </div>
+      <table id="liveAttendanceTable">
+        <thead>
+          <tr><th>USN</th><th>Name</th><th>ESP32 Wi-Fi</th><th>Face Verified</th><th>Status</th><th>Override</th></tr>
+        </thead>
+        <tbody id="liveAttendanceBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

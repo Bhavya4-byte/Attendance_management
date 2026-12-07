@@ -1,0 +1,297 @@
+/* =========================================
+   SmartAttend — Warm Neutral Luxury Theme
+   ========================================= */
+:root {
+  --white: #FFFFFF;      /* Cards, inputs, pure highlights */
+  --pearl: #FAF8F5;      /* Main page background */
+  --khaki: #DFDACF;      /* Borders, subtle dividers, hover fills */
+  --taupe: #A3968D;      /* Muted text, icons, secondary accents */
+  --cacao: #4D403A;      /* Primary buttons, navbar, active tabs */
+  --leather: #262626;    /* Headings, primary body text, dark hover */
+
+  /* Harmonized status colors */
+  --success-bg: #E8EFEA;
+  --success-text: #2F5D3A;
+  --danger-bg: #F5E6E4;
+  --danger-text: #8C3B32;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--pearl);
+  color: var(--leather);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* --- Navigation Bar --- */
+.navbar {
+  background-color: var(--cacao);
+  color: var(--white);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(38, 38, 38, 0.08);
+}
+
+.navbar h1, .navbar .brand {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--white);
+}
+
+.navbar a {
+  color: var(--pearl);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+
+.navbar a:hover {
+  color: var(--khaki);
+}
+
+/* --- Layout Container --- */
+.container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+/* --- Cards --- */
+.card {
+  background-color: var(--white);
+  border: 1px solid var(--khaki);
+  border-radius: 12px;
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 16px rgba(77, 64, 58, 0.04);
+}
+
+.card h2, .card h3 {
+  color: var(--leather);
+  margin-bottom: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+/* --- Tabs (HOD Dashboard) --- */
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--khaki);
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--taupe);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+  color: var(--cacao);
+}
+
+.tab-btn.active {
+  color: var(--cacao);
+  border-bottom-color: var(--cacao);
+  font-weight: 600;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* --- Forms & Inputs --- */
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cacao);
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="time"],
+input[type="date"],
+input[type="file"],
+select {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 1rem;
+  background-color: var(--pearl);
+  border: 1px solid var(--khaki);
+  border-radius: 8px;
+  color: var(--leather);
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--cacao);
+  background-color: var(--white);
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-block;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background-color: var(--cacao);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background-color: var(--leather);
+}
+
+.btn-success {
+  background-color: var(--leather);
+  color: var(--white);
+}
+
+.btn-success:hover {
+  background-color: var(--cacao);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--cacao);
+  border-color: var(--cacao);
+}
+
+.btn-outline:hover {
+  background-color: var(--cacao);
+  color: var(--white);
+}
+
+.btn-danger {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: #E2C6C2;
+}
+
+.btn-danger:hover {
+  background-color: var(--danger-text);
+  color: var(--white);
+}
+
+/* --- Tables --- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.75rem;
+  font-size: 0.93rem;
+}
+
+thead th {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  background-color: var(--pearl);
+  color: var(--cacao);
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--khaki);
+}
+
+tbody td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--khaki);
+  color: var(--leather);
+}
+
+tbody tr:hover {
+  background-color: var(--pearl);
+}
+
+/* --- Status Badges --- */
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge-present {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+}
+
+.badge-absent {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+/* --- Login Page Centering --- */
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--pearl) 0%, var(--khaki) 100%);
+  padding: 1.5rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--white);
+  border: 1px solid var(--khaki);
+  border-radius: 14px;
+  padding: 2.25rem;
+  box-shadow: 0 12px 32px rgba(38, 38, 38, 0.08);
+}
+
+.login-card h2 {
+  text-align: center;
+  color: var(--cacao);
+  margin-bottom: 0.35rem;
+}
+
+.login-card p.subtitle {
+  text-align: center;
+  color: var(--taupe);
+  font-size: 0.9rem;
+  margin-bottom: 1.75rem;
+}
+
+.muted {
+  color: var(--taupe);
+}
